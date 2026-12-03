@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.playwright-cli/
+node_modules/
+*.xlsx
+*.xlsm
+*.sqlite*
+*.db
+*.zip
+!runtime/*.zip
