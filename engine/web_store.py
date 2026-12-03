@@ -681,7 +681,7 @@ class WebStore(Store):
                 archive.write(snapshot, snapshot.name)
         if buffer.tell() > LIMIT_WEB_BACKUP:
             raise ValueError('备份文件超过本版本的恢复大小限制。')
-        return f'考勤网页本地备份-{now()[:10]}.zip', buffer.getvalue()
+        return f'考勤本地备份-{now()[:10]}.zip', buffer.getvalue()
 
     @staticmethod
     def _validate_web_backup(path, version):
@@ -723,7 +723,7 @@ class WebStore(Store):
                     WebStore(target.parent)
                 if mode == 'replace':
                     os.replace(target, self.db)
-                    return {'messages': ['已用此备份恢复浏览器的本地数据。']}
+                    return {'messages': ['已用此备份恢复本地数据。']}
                 result = self._merge(target)
             except (OSError, sqlite3.Error, TypeError, AttributeError, RuntimeError, KeyError, zipfile.BadZipFile, json.JSONDecodeError) as error:
                 raise ValueError('无法读取或恢复此备份，当前数据保持原状。') from error
