@@ -75,7 +75,8 @@ button.stat:hover { background: #f2f0e9; border-color: var(--strong-line); }
 .stat.pending strong { color: var(--amber); }
 .stat.excluded strong { color: var(--green); }
 .stat.confirmed strong { color: var(--rose); }
-.empty-state { padding: 28px 10px; border-bottom: 1px solid var(--line); text-align: center; }
+.empty-state { padding: 24px 10px 8px; text-align: center; }
+.empty-state button { margin-top: 10px; }
 .empty-state p { margin: 6px 0 0; color: var(--muted); }
 .page-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-top: 25px; padding-top: 15px; border-top: 1px solid var(--line); }
 
@@ -152,7 +153,7 @@ td .quiet { display: block; font-size: 12px; }
 .guide-steps li { padding: 0 0 0 3px; margin: 0 0 11px; }
 .guide-steps li::marker { color: var(--muted); font-weight: 650; }
 .guide-steps li > div { margin-bottom: 5px; }
-.guide-steps h3 { font-size: 16px; }
+.guide-steps h2 { font-size: 16px; }
 .guide-steps p { margin: 3px 0 0; color: var(--muted); }
 .issue-row { cursor: pointer; }
 .issue-row:hover { background: #f6f5f1; }

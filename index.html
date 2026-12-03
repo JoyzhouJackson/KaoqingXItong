@@ -35,7 +35,11 @@
         <section class="view" id="dashboard" aria-labelledby="dashboard-heading">
           <header class="page-title"><h1 id="dashboard-heading">审核看板</h1><p>按已运行的核对期间查看人员和异常结果。</p></header>
           <div class="period-bar"><label><span>已审核时间段</span><select id="dashboard-run" class="run-picker"></select></label><p id="run-metadata" class="quiet"></p></div>
-          <div id="dashboard-empty" class="empty-state"><h2 id="dashboard-empty-title">正在读取本地数据…</h2><p id="dashboard-empty-help"></p></div>
+          <div id="dashboard-empty" class="empty-state">
+            <h2 id="dashboard-empty-title">正在读取本地数据…</h2>
+            <button id="dashboard-empty-action" class="primary" type="button" data-go="imports" hidden>导入与核对 <span aria-hidden="true">→</span></button>
+            <p id="dashboard-empty-help"></p>
+          </div>
           <div id="dashboard-data" hidden>
             <section class="dashboard-section" aria-labelledby="people-heading">
               <h2 id="people-heading">人员统计</h2>
@@ -46,7 +50,7 @@
               <div id="issue-stats" class="stats-grid three"></div>
             </section>
           </div>
-          <div class="page-footer"><button class="primary" type="button" data-go="imports">导入与核对 <span aria-hidden="true">→</span></button><button class="text-button" type="button" data-go="guide">查看使用流程</button></div>
+          <div class="page-footer"><button id="dashboard-action" class="primary" type="button" data-go="imports" hidden>导入与核对 <span aria-hidden="true">→</span></button><button class="text-button" type="button" data-go="guide">查看使用流程</button></div>
         </section>
 
         <section class="view" id="imports" aria-labelledby="imports-heading" hidden>
@@ -163,16 +167,17 @@
               </form>
             </details>
           </section>
-          <section id="guide" class="sheet-section panel" aria-labelledby="guide-heading">
-            <h2 id="guide-heading">使用指南</h2>
-            <ol class="guide-steps">
-              <li><div><h3>导入与核对 · 导入文件</h3><p>选择 Excel 后点「导入文件」。成功后在本月导入记录看到文件，旧批次可在历史中查看。识别失败时核对原表头，或指定数据类型后重新导入。</p></div><button class="secondary" type="button" data-go="imports" data-anchor="upload-heading">前往导入</button></li>
-              <li><div><h3>导入与核对 · 开始核对</h3><p>先导入所选期间的完整报表。填写起止日期后点「开始核对」，两天都计入。覆盖不足时，检查是否缺报表或选错期间，补传后再运行。</p></div><button class="secondary" type="button" data-go="imports" data-anchor="audit-heading">前往运行</button></li>
-              <li><div><h3>审核看板 · 选择已审核时间段</h3><p>切换某次运行看人数和异常。点人数卡片查看该次考勤数据。只有要查看尚未核对的导入数据时，使用「考勤记录」。</p></div><button class="secondary" type="button" data-go="dashboard">前往看板</button></li>
-              <li><div><h3>异常核实 · 点开异常行</h3><p>查看证据，选择「已排除」或「确认异常」，填写依据并点「保存核实结论」。如果运行日期不对，先在页面上切换对应时间段。</p></div><button class="secondary" type="button" data-go="issues">前往核实</button></li>
-              <li><div><h3>导出与备份 · 下载结果 ZIP</h3><p>选择时间段后下载结果 ZIP，也可显示并复制邮件正文。换电脑前下载完整备份，在新电脑上按需选择「保留差异合并」或「全部替换」。浏览器清理后可用备份恢复。</p></div><button class="secondary" type="button" data-go="exports" data-anchor="package-heading">前往导出</button></li>
-            </ol>
-          </section>
+        </section>
+
+        <section class="view" id="guide" aria-labelledby="guide-heading" hidden>
+          <header class="page-title"><h1 id="guide-heading">使用流程</h1></header>
+          <ol class="guide-steps">
+            <li><div><h2>导入与核对 · 导入文件</h2><p>选择 Excel 后点「导入文件」。成功后在本月导入记录看到文件，旧批次可在历史中查看。识别失败时核对原表头，或指定数据类型后重新导入。</p></div><button class="secondary" type="button" data-go="imports" data-anchor="upload-heading">前往导入</button></li>
+            <li><div><h2>导入与核对 · 开始核对</h2><p>先导入所选期间的完整报表。填写起止日期后点「开始核对」，两天都计入。覆盖不足时，检查是否缺报表或选错期间，补传后再运行。</p></div><button class="secondary" type="button" data-go="imports" data-anchor="audit-heading">前往运行</button></li>
+            <li><div><h2>审核看板 · 选择已审核时间段</h2><p>切换某次运行看人数和异常。点人数卡片查看该次考勤数据。只有要查看尚未核对的导入数据时，使用「考勤记录」。</p></div><button class="secondary" type="button" data-go="dashboard">前往看板</button></li>
+            <li><div><h2>异常核实 · 点开异常行</h2><p>查看证据，选择「已排除」或「确认异常」，填写依据并点「保存核实结论」。如果运行日期不对，先在页面上切换对应时间段。</p></div><button class="secondary" type="button" data-go="issues">前往核实</button></li>
+            <li><div><h2>导出与备份 · 下载结果 ZIP</h2><p>选择时间段后下载结果 ZIP，也可显示并复制邮件正文。换电脑前下载完整备份，在新电脑上按需选择「保留差异合并」或「全部替换」。浏览器清理后可用备份恢复。</p></div><button class="secondary" type="button" data-go="exports" data-anchor="package-heading">前往导出</button></li>
+          </ol>
         </section>
       </div>
     </main>

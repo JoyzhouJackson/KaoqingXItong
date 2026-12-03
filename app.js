@@ -3,7 +3,7 @@ import { request } from './client.js';
 const get = (id) => document.getElementById(id);
 const pageLabels = {
   dashboard: '审核看板', imports: '导入与核对', records: '考勤记录',
-  issues: '异常核实', exports: '导出与备份',
+  issues: '异常核实', exports: '导出与备份', guide: '使用流程',
 };
 const kinds = {
   people: '人员名单', gates: '闸机基础表', punches: '2.1 原始打卡',
@@ -187,9 +187,11 @@ function renderOverview(data) {
   updateRunSelectors(runs, state.runId);
   get('run-metadata').textContent = run ? ('运行时间 ' + stamp(run.at)) : '';
   get('dashboard-empty').hidden = Boolean(run);
+  get('dashboard-empty-action').hidden = Boolean(run);
   get('dashboard-empty-title').textContent = '还没有核对结果';
   get('dashboard-empty-help').textContent = '导入考勤文件，选择起止日期并运行核对。';
   get('dashboard-data').hidden = !run;
+  get('dashboard-action').hidden = !run;
   if (run) {
     get('people-stats').replaceChildren(
       statistic('总人数', stats.people, 'records', 'people'),
@@ -217,10 +219,6 @@ function reportError(error) {
 }
 
 function selectPage(page, anchor) {
-  if (page === 'guide') {
-    page = 'exports';
-    anchor = 'guide-heading';
-  }
   if (!Object.hasOwn(pageLabels, page)) return;
   state.page = page;
   for (const name of Object.keys(pageLabels)) get(name).hidden = name !== page;
@@ -671,5 +669,6 @@ void loadOverview().then(() => {
   if (state.page === 'issues') void loadListing('issues');
 }).catch((error) => {
   get('dashboard-empty').hidden = true;
+  get('dashboard-action').hidden = false;
   reportError(error);
 });
