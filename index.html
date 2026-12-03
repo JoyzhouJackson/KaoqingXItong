@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <link rel="icon" href="data:,">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; worker-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>考勤审核助手</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">跳到主内容</a>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="product"><span class="product-icon" aria-hidden="true">✓</span><div><strong>考勤审核助手</strong><span>本地工作区</span></div></div>
+      <nav class="nav" aria-label="主导航">
+        <button type="button" data-page="dashboard" aria-current="page"><span aria-hidden="true">▦</span>审核看板</button>
+        <button type="button" data-page="imports"><span aria-hidden="true">↥</span>导入与核对</button>
+        <button type="button" data-page="records"><span aria-hidden="true">≡</span>考勤记录</button>
+        <button type="button" data-page="issues"><span aria-hidden="true">✓</span>异常核实</button>
+        <button type="button" data-page="exports"><span aria-hidden="true">↧</span>导出与备份</button>
+      </nav>
+      <div class="sidebar-footer">
+        <button type="button" class="guide-button" data-page="guide"><span aria-hidden="true">?</span>使用流程</button>
+        <p><span class="status-dot"></span>数据保存在当前浏览器</p>
+      </div>
+    </aside>
+
+    <main id="main" class="main">
+      <header class="topbar"><span class="topbar-group">考勤审核助手</span><span class="topbar-divider" aria-hidden="true">/</span><span id="breadcrumb">审核看板</span></header>
+      <div class="content">
+        <div id="notice" class="notice" role="status" hidden></div>
+
+        <section class="view" id="dashboard" aria-labelledby="dashboard-heading">
+          <header class="page-title"><h1 id="dashboard-heading">审核看板</h1><p>按已运行的核对期间查看人员和异常结果。</p></header>
+          <div class="period-bar"><label><span>已审核时间段</span><select id="dashboard-run" class="run-picker"></select></label><p id="run-metadata" class="quiet"></p></div>
+          <div id="dashboard-empty" class="empty-state"><h2 id="dashboard-empty-title">正在读取本地数据…</h2><p id="dashboard-empty-help"></p></div>
+          <div id="dashboard-data" hidden>
+            <section class="dashboard-section" aria-labelledby="people-heading">
+              <h2 id="people-heading">人员统计</h2>
+              <div id="people-stats" class="stats-grid two"></div>
+            </section>
+            <section class="dashboard-section" aria-labelledby="issue-heading">
+              <div class="section-line"><h2 id="issue-heading">异常统计</h2><button class="text-button" data-issues="" type="button">查看全部异常 <span aria-hidden="true">→</span></button></div>
+              <div id="issue-stats" class="stats-grid three"></div>
+            </section>
+          </div>
+          <div class="page-footer"><button class="primary" type="button" data-go="imports">导入与核对 <span aria-hidden="true">→</span></button><button class="text-button" type="button" data-go="guide">查看使用流程</button></div>
+        </section>
+
+        <section class="view" id="imports" aria-labelledby="imports-heading" hidden>
+          <header class="page-title"><h1 id="imports-heading">导入与核对</h1><p>先导入 Excel 文件，再指定要核对的日期。</p></header>
+          <section class="sheet-section panel" aria-labelledby="upload-heading">
+            <h2 id="upload-heading">导入文件</h2>
+            <form id="import-form">
+              <div class="import-fields">
+                <label><span>文件</span><input name="files" type="file" multiple accept=".xlsx,.xlsm" required></label>
+                <label><span>数据类型</span><select name="kind" id="import-kind"><option value="">自动识别</option></select></label>
+                <button class="primary" type="submit">导入文件</button>
+              </div>
+              <p id="import-help" class="quiet">建议保留原表头。支持 Excel（.xlsx、.xlsm）。</p>
+              <div id="import-result" class="notice inline" role="status" hidden></div>
+            </form>
+          </section>
+          <section class="sheet-section" aria-labelledby="this-month-heading">
+            <div class="section-line"><h2 id="this-month-heading">本月导入记录</h2><span id="import-month" class="quiet"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th scope="col">导入时间</th><th scope="col">文件名</th><th scope="col">数据类型</th><th scope="col" class="right">记录数</th></tr></thead>
+              <tbody id="current-uploads"></tbody>
+            </table></div>
+          </section>
+          <details class="sheet-section history" id="import-history">
+            <summary>历史导入记录 <span id="history-count" class="quiet"></span></summary>
+            <div class="table-wrap"><table aria-label="历史导入记录">
+              <thead><tr><th scope="col">导入时间</th><th scope="col">文件名</th><th scope="col">数据类型</th><th scope="col" class="right">记录数</th></tr></thead>
+              <tbody id="past-uploads"></tbody>
+            </table></div>
+          </details>
+          <section class="sheet-section panel audit-panel" aria-labelledby="audit-heading">
+            <h2 id="audit-heading">运行核对</h2>
+            <p class="quiet">起止日期均计入核对范围。每次运行结果可单独查看。</p>
+            <form id="audit-form" class="date-fields">
+              <label><span>开始日期</span><input name="start" type="date" required></label>
+              <label><span>结束日期</span><input name="end" type="date" required></label>
+              <button class="primary" type="submit">开始核对</button>
+            </form>
+            <div id="audit-result" class="notice inline" role="status" hidden></div>
+            <button type="button" class="text-button" id="open-run" data-go="dashboard" hidden>查看本次结果 <span aria-hidden="true">→</span></button>
+          </section>
+          <div class="page-footer"><button type="button" class="secondary" data-go="records">查看考勤记录</button><button type="button" class="text-button" data-go="guide">使用流程</button></div>
+        </section>
+
+        <section class="view" id="records" aria-labelledby="records-heading" hidden>
+          <header class="page-title"><h1 id="records-heading">考勤记录</h1><p>按数据类型、工号或姓名查找记录。</p></header>
+          <div id="records-scope" class="section-line" hidden><p id="records-scope-text" class="quiet"></p><button class="text-button" type="button" id="clear-records-scope">切换到已导入记录</button></div>
+          <form id="records-filter" class="toolbar">
+            <label><span>数据类型</span><select name="kind" id="records-kind"></select></label>
+            <label class="search"><span>人员</span><input name="q" type="search" placeholder="工号或姓名"></label>
+            <label><span>开始日期</span><input name="start" type="date"></label>
+            <label><span>结束日期</span><input name="end" type="date"></label>
+            <button class="primary" type="submit">查询</button>
+            <button class="text-button" type="button" data-reset="records">重置</button>
+          </form>
+          <div class="table-wrap"><table aria-label="考勤记录"><thead id="records-head"></thead><tbody id="records-body"></tbody></table></div>
+          <div class="pager" id="records-pager" aria-label="考勤记录分页"></div>
+          <div class="page-footer"><button type="button" class="secondary" data-go="issues">去核实异常 <span aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section class="view" id="issues" aria-labelledby="issues-heading" hidden>
+          <header class="page-title"><h1 id="issues-heading">异常核实</h1><p>打开单条问题查看核对证据，填写处理结论和依据。</p></header>
+          <form id="issues-filter" class="toolbar">
+            <label><span>已审核时间段</span><select class="run-picker" id="issues-run" name="run_id"></select></label>
+            <label><span>审核状态</span><select name="status" id="issues-status"><option value="">全部状态</option></select></label>
+            <label><span>核对项目</span><select name="kind" id="issues-kind"><option value="">全部项目</option></select></label>
+            <label class="search"><span>人员</span><input name="q" type="search" placeholder="工号或姓名"></label>
+            <button class="primary" type="submit">查询</button>
+            <button class="text-button" type="button" data-reset="issues">重置</button>
+          </form>
+          <div class="table-wrap"><table aria-label="异常记录">
+            <thead><tr><th scope="col">日期</th><th scope="col">人员</th><th scope="col">核对项目</th><th scope="col">问题</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+            <tbody id="issues-body"></tbody>
+          </table></div>
+          <div class="pager" id="issues-pager" aria-label="异常记录分页"></div>
+          <div class="page-footer"><button type="button" class="secondary" data-go="exports">导出结果 <span aria-hidden="true">→</span></button></div>
+        </section>
+
+        <section class="view" id="exports" aria-labelledby="exports-heading" hidden>
+          <header class="page-title"><h1 id="exports-heading">导出与备份</h1><p>下载某次核对的结果，或保存当前工作区数据。</p></header>
+          <section class="sheet-section panel" aria-labelledby="package-heading">
+            <h2 id="package-heading">审核结果包</h2>
+            <form id="package-form" class="buttons-and-field">
+              <label><span>已审核时间段</span><select class="run-picker" id="exports-run" name="run_id"></select></label>
+              <button type="button" class="primary" id="download-run">下载结果 ZIP</button>
+            </form>
+            <p class="quiet">包含本次异常、核实结论及本次核对使用的原始文件。</p>
+          </section>
+          <section class="sheet-section panel" aria-labelledby="email-heading">
+            <h2 id="email-heading">邮件正文</h2>
+            <p class="quiet">按上方所选的已审核时间段生成正文。</p>
+            <div class="buttons-and-field">
+              <button class="secondary" type="button" id="preview-email">显示邮件正文</button>
+              <button class="text-button" type="button" id="download-email">下载 TXT</button>
+            </div>
+            <div id="email-content" hidden>
+              <label><span>邮件正文</span><textarea id="email-text" rows="8" readonly></textarea></label>
+              <button class="secondary" type="button" id="copy-email">复制邮件正文</button>
+            </div>
+          </section>
+          <section class="sheet-section panel" aria-labelledby="backup-heading">
+            <h2 id="backup-heading">工作区备份</h2>
+            <p class="quiet">备份包含已导入的原表、运行结果和核实结论。更换浏览器或清理浏览器数据之前请下载备份。</p>
+            <button type="button" class="secondary" id="download-backup">下载完整备份</button>
+            <details id="restore-details">
+              <summary>从备份恢复</summary>
+              <form id="restore-form">
+                <div class="restore-fields">
+                  <label><span>备份文件</span><input name="file" type="file" accept=".zip" required></label>
+                  <label><span>恢复方式</span><select name="mode"><option value="merge">保留差异合并</option><option value="replace">全部替换</option></select></label>
+                  <button class="secondary" type="submit">恢复数据</button>
+                </div>
+                <p class="quiet">合并将保留当前工作区并加入备份数据。替换将用备份还原整个工作区。</p>
+              </form>
+            </details>
+          </section>
+          <section id="guide" class="sheet-section panel" aria-labelledby="guide-heading">
+            <h2 id="guide-heading">使用指南</h2>
+            <ol class="guide-steps">
+              <li><div><h3>导入与核对 · 导入文件</h3><p>选择 Excel 后点「导入文件」。成功后在本月导入记录看到文件，旧批次可在历史中查看。识别失败时核对原表头，或指定数据类型后重新导入。</p></div><button class="secondary" type="button" data-go="imports" data-anchor="upload-heading">前往导入</button></li>
+              <li><div><h3>导入与核对 · 开始核对</h3><p>先导入所选期间的完整报表。填写起止日期后点「开始核对」，两天都计入。覆盖不足时，检查是否缺报表或选错期间，补传后再运行。</p></div><button class="secondary" type="button" data-go="imports" data-anchor="audit-heading">前往运行</button></li>
+              <li><div><h3>审核看板 · 选择已审核时间段</h3><p>切换某次运行看人数和异常。点人数卡片查看该次考勤数据。只有要查看尚未核对的导入数据时，使用「考勤记录」。</p></div><button class="secondary" type="button" data-go="dashboard">前往看板</button></li>
+              <li><div><h3>异常核实 · 点开异常行</h3><p>查看证据，选择「已排除」或「确认异常」，填写依据并点「保存核实结论」。如果运行日期不对，先在页面上切换对应时间段。</p></div><button class="secondary" type="button" data-go="issues">前往核实</button></li>
+              <li><div><h3>导出与备份 · 下载结果 ZIP</h3><p>选择时间段后下载结果 ZIP，也可显示并复制邮件正文。换电脑前下载完整备份，在新电脑上按需选择「保留差异合并」或「全部替换」。浏览器清理后可用备份恢复。</p></div><button class="secondary" type="button" data-go="exports" data-anchor="package-heading">前往导出</button></li>
+            </ol>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <dialog id="record-dialog" aria-labelledby="record-dialog-title">
+    <header><div><h2 id="record-dialog-title">记录详情</h2><p id="record-dialog-meta" class="quiet"></p></div><button type="button" class="secondary" id="record-close">关闭</button></header>
+    <div id="record-detail"></div>
+  </dialog>
+  <noscript>请启用浏览器的 JavaScript 后使用考勤审核助手。</noscript>
+</body>
+</html>
